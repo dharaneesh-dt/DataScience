@@ -1,0 +1,296 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE departments (
+      dept_id INT PRIMARY KEY,
+      dept_name TEXT
+);
+
+CREATE TABLE employees (
+      id INT PRIMARY KEY,
+      name TEXT,
+      dept_id INT,
+      FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+);
+
+=========================================================
+INSERT INTO departments VALUES
+(1, 'CSE'),
+(2, 'Mechanical'),
+(3, 'Civil');
+
+SELECT * FROM departments;
+
+INSERT INTO employees VALUES
+(1, 'Khaiser', 1),
+(2, 'Mohan', 1),
+(3, 'Rafiya', 2),
+(4, 'Jyotish', 3);
+
+SELECT * FROM employees;
+
+INSERT INTO employees VALUES
+(5, 'Khaiser', 5);
+
+SELECT * FROM employees;
+
+INSERT INTO employees VALUES
+(5, 'Khaiser', 1);
+
+SELECT * FROM employees;
+
+INSERT INTO employees VALUES
+(1, 'Monal', 1);
+
+SELECT * FROM employees;
+
+=========================================================
+-- SELECT is used to retrieve data from a table. It does not modify data. It only reads data
+select * from employees;
+
+select id from employees;
+
+select id, name from employees;
+
+select id, NAME from employees;
+
+select id, NAME, dept_id*100 from employees;
+
+select id, NAME, dept_id*100 AS new_dept_id from employees;
+
+-- WHERE Clause
+select id, name, dept_id from employees WHERE dept_id=1;
+-- WHERE filters rows based on conditions
+select id, name, dept_id from employees WHERE dept_id>1;
+
+=========================================================
+DROP TABLE IF EXISTS employees;
+
+CREATE TABLE employees (
+    id INT PRIMARY KEY,
+    name TEXT,
+    department TEXT,
+    salary INT
+);
+
+INSERT INTO employees VALUES
+(1,'Rahul','IT',70000),
+(2,'Neha','HR',60000),
+(3,'Aman','IT',80000),
+(4,'Sara','Finance',75000);
+
+SELECT * FROM employees;
+
+Select * from employees where department = 'IT' and salary > 75000;
+
+Select * from employees where department = 'IT' OR salary > 75000;
+
+SELECT * FROM employees WHERE salary between 65000 AND 80000;
+
+SELECT * FROM employees WHERE name='Rahul' or name='Sara';
+SELECT * FROM employees WHERE name IN ('Rahul','Sara');
+
+SELECT * FROM employees WHERE salary LIKE '7%';
+SELECT * FROM employees WHERE name LIKE '%a';
+
+SELECT * FROM employees WHERE name LIKE '____'; -- 4 underscore
+
+SELECT * FROM employees WHERE name LIKE '%m%';
+
+SELECT * FROM employees ORDER BY salary;
+
+SELECT * FROM employees ORDER BY salary DESC;
+
+SELECT *
+FROM employees
+ORDER BY department, salary DESC;
+
+SELECT *
+FROM employees
+ORDER BY salary DESC
+LIMIT 3;
+
+SELECT *
+FROM employees
+ORDER BY salary
+LIMIT 1;
+
+
+==========================Intermediate===================
+PRAGMA foreign_keys = ON;
+
+-- Common Constraints
+CREATE TABLE departments (
+      dept_id INT PRIMARY KEY,
+      dept_name TEXT
+);
+
+CREATE TABLE employees (
+    id INT PRIMARY KEY,
+    name TEXT CHECK (length(name) > 3),
+    dept_id TEXT,
+    salary INT,
+  	FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+);
+
+INSERT INTO departments VALUES
+(1, 'CSE'),
+(2, 'Mechanical'),
+(3, 'Civil');
+
+INSERT INTO employees VALUES
+(1,'Rahul',1,70000),
+(2,'Neha',1,60000),
+(3,'Aman',2,80000),
+(4,'Sara',3,75000);
+
+select * FROM employees;
+
+
+=========================================================
+-- AGGREGATION
+
+SELECT COUNT(*) FROM employees;
+
+SELECT COUNT(*) FROM employees WHERE dept_id=1;
+
+SELECT SUM(salary) FROM employees WHERE dept_id=1;
+
+SELECT SUM(salary) FROM employees;
+
+SELECT SUM(salary) as total_Salary_paid FROM employees;
+
+SELECT AVG(salary) as average_salary_paid FROM employees;
+
+SELECT MIN(salary) FROM employees;
+
+SELECT MAX(salary) FROM employees;
+
+-- Employee name with the highest salary
+
+select name, salary from employees order by salary desc limit 1;
+
+-- Nested Query / Sub-Query
+select * from employees where salary=(
+SELECT MAX(salary) FROM employees
+);
+
+-- GROUP BY
+-- GROUP BY groups rows based on column values.
+-- What is the average salary per department?
+
+select * from employees;
+
+SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id;
+
+SELECT dept_id, COUNT(*) as no_of_employee FROM employees GROUP BY dept_id;
+
+-- WHERE is to filter the rows, use it before group_by
+-- HAVING is to filter groups,use it after group_by
+
+SELECT dept_id, AVG(salary) as avg_salary FROM employees GROUP BY dept_id HAVING avg_salary > 70000;
+
+SELECT dept_id, AVG(salary) 
+FROM employees 
+WHERE id IN (1,3,4) 
+GROUP BY dept_id 
+HAVING AVG(salary) > 70000
+ORDER BY AVG(salary) DESC
+LIMIT 1;
+
+-- flow of query
+-- FROM --> WHERE --> GROUP BY --> HAVING --> SELECT --> ORDER BY --> LIMIT
+
+=========================================================
+
+JOINS
+
+
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE departments (
+dept_id INTEGER PRIMARY KEY,
+  dept_name TEXT NOT NULL
+);
+
+CREATE TABLE employees (
+emp_id INTEGER PRIMARY KEY,
+name TEXT NOT NULL,
+salary INTEGER,
+dept_id INTEGER,
+FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+);
+
+CREATE TABLE projects (
+project_id INTEGER PRIMARY KEY,
+project_name TEXT
+);
+
+CREATE TABLE employee_projects (
+emp_id INTEGER,
+project_id INTEGER,
+FOREIGN KEY (emp_id) REFERENCES employees(emp_id),
+FOREIGN KEY (project_id) REFERENCES projects(project_id)
+);
+
+
+
+
+INSERT INTO departments VALUES (1,'IT');
+INSERT INTO departments VALUES (2,'HR');
+INSERT INTO departments VALUES (3,'Finance');
+INSERT INTO departments VALUES (4,'Marketing')
+
+INSERT INTO employees VALUES (1,'Rahul',70000,1);
+INSERT INTO employees VALUES (2,'Neha',60000,2);
+INSERT INTO employees VALUES (3,'Aman',80000,1);
+INSERT INTO employees VALUES (4,'Sara',75000,3);
+INSERT INTO employees VALUES (5,'John',65000,2);
+INSERT INTO employees VALUES (6,'Riya',90000,1);
+INSERT INTO employees VALUES (7,'David',72000,NULL);
+
+INSERT INTO projects VALUES (1,'AI Platform');
+INSERT INTO projects VALUES (2,'HR Automation');
+INSERT INTO projects VALUES (3,'Finance Dashboard');
+
+INSERT INTO employee_projects VALUES (1,1);
+INSERT INTO employee_projects VALUES (3,1);
+INSERT INTO employee_projects VALUES (2,2);
+INSERT INTO employee_projects VALUES (4,3);
+INSERT INTO employee_projects VALUES (6,1);
+
+
+
+-- emp_name, dept_name
+
+SELECT employees.name, departments.dept_name
+FROM employees
+INNER JOIN departments
+ON employees.dept_id = departments.dept_id;
+
+-- with alias
+SELECT emp.name, dept.dept_name
+FROM employees as emp
+INNER JOIN departments as dept
+ON emp.dept_id = dept.dept_id;
+
+-- all rows from left table -> matching with right table
+SELECT employees.name, departments.dept_name
+FROM employees
+LEFT JOIN departments
+ON employees.dept_id = departments.dept_id;
+-- if no match -> NULL
+
+-- all rows from right table ->
+SELECT employees.name, departments.dept_name
+FROM employees
+RIGHT JOIN departments
+ON employees.dept_id = departments.dept_id;
+
+
+SELECT employees.name, departments.dept_name
+FROM employees
+FULL JOIN departments
+ON employees.dept_id = departments.dept_id;
+
+
+
